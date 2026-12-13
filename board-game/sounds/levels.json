@@ -1,0 +1,18 @@
+{
+  "correct": {
+    "original": "confirmation_002.ogg",
+    "duration": 0.539,
+    "rms": 0.18912,
+    "peak": 0.94
+  },
+  "wrong": {
+    "original": "error_003.ogg",
+    "duration": 0.533,
+    "rms": 0.09917,
+    "peak": 0.94
+  },
+  "music": {
+    "rms": 0.18693,
+    "peak": 1.41998
+  }
+}

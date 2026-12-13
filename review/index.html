@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#245c45">
+  <link rel="icon" href="data:,">
+  <title>Ôn tập cùng Buddy · Easy Peasy English</title>
+  <link rel="stylesheet" href="review.css">
+  <link rel="stylesheet" href="playful.css">
+  <link rel="stylesheet" href="layout.css">
+  <link rel="stylesheet" href="import.css">
+  <script src="questions.js" defer></script>
+  <script src="engine.js" defer></script>
+  <script src="lesson-map.js" defer></script>
+  <script src="import-parser.js" defer></script>
+  <script src="import-reader.js" defer></script>
+  <script src="import.js" defer></script>
+  <script src="review.js" defer></script>
+</head>
+<body>
+  <div class="wrap">
+    <header class="brand"><a href="../index.html" aria-label="Easy Peasy English — về học từ vựng"><img src="../images/buddy/buddy-wave.png" width="60" height="60" alt=""><span>Easy Peasy English<small>Học thật dễ, vui mỗi ngày!</small></span></a><div class="audio-controls"><button id="sound" class="quiet" type="button" aria-pressed="true">Âm báo: Bật</button><button id="music-toggle" class="quiet" type="button" aria-pressed="true">♪ Nhạc: Bật</button><label class="volume-control"><span aria-hidden="true">♫</span><input id="music-volume" type="range" min="0" max="30" step="1" value="12" aria-label="Âm lượng nhạc nền"><output id="volume-label">12%</output></label></div></header>
+    <nav class="app-tabs" aria-label="Chọn phần học"><a id="study-link" href="../index.html">Học từ vựng</a><a href="index.html" aria-current="page">Ôn tập</a></nav>
+    <div class="review-library" aria-label="Chọn bộ đề ôn tập">
+      <label for="review-set">Bộ đề ôn tập <select id="review-set"><option value="builtin">Bộ có sẵn · 18 bài</option></select></label>
+      <button id="import-open" class="primary" type="button">＋ Tải đề của tôi</button>
+      <button id="import-edit-set" class="quiet" type="button" hidden>Sửa đề</button>
+      <button id="import-export-set" class="quiet" type="button" hidden>Tải bản đề để chia sẻ</button>
+      <p id="review-library-note" class="review-library-note">Word (.docx), PDF có chữ và Markdown · Đề tải lên và tiến độ được lưu riêng trên trình duyệt này.</p>
+    </div>
+    <p id="storage-note" class="notice" role="status" hidden>Trình duyệt chưa lưu được tiến độ. Con vẫn có thể làm bài trong lượt này.</p>
+    <section id="import-panel" class="import-panel panel" aria-labelledby="import-title" hidden>
+      <div class="import-head"><div><span class="eyebrow">THÊM HỌC LIỆU CHO PHẦN ÔN TẬP</span><h1 id="import-title" tabindex="-1">Biến đề của bạn thành bài luyện tập</h1></div><button id="import-close" class="quiet" type="button">Đóng ✕</button></div>
+      <p class="import-help">1. Tải đề → 2. Kiểm tra câu hỏi và đáp án → 3. Đưa vào ôn tập. Web nhận diện dạng bài từ cấu trúc đề; bạn có thể sửa lại trước khi dùng.</p>
+      <label id="import-drop" class="import-drop" for="import-file"><strong>Thả tệp vào đây hoặc chọn tệp</strong><span>Word .docx · PDF có chữ · .md / .txt · Bản đề Easy Peasy .json<br>Tối đa 20 MB · 100 trang PDF · 200 câu mỗi bộ</span><input id="import-file" type="file" accept=".docx,.doc,.pdf,.md,.markdown,.txt,.json,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></label>
+      <p class="small muted" style="font-size:14px">Tệp được xử lý trên thiết bị. PDF scan/ảnh cần nhận dạng chữ (OCR) trước; Word .doc cần lưu lại thành .docx. Đề có hình cần bổ sung nội dung mô tả để tạo câu hỏi bằng chữ.</p>
+      <div class="import-actions"><a class="quiet" href="de-on-tap-mau.md" download>Tải đề mẫu Markdown</a><button id="import-example" class="quiet" type="button">Thử bằng đề mẫu</button></div>
+      <details id="import-source" class="import-source"><summary>Dán hoặc chỉnh nội dung đề</summary><label for="import-text">Nội dung đề (nên kèm đáp án)</label><textarea id="import-text" maxlength="400000" rows="10" placeholder="1. I ___ from Viet Nam.&#10;A. am&#10;B. is&#10;C. are&#10;Đáp án: A"></textarea><button id="import-parse" class="secondary" type="button">Nhận diện nội dung</button></details>
+      <p id="import-status" class="import-status" role="status" aria-live="polite" hidden></p>
+      <div id="import-review" hidden>
+        <label for="import-set-title">Tên bộ đề</label><input id="import-set-title" type="text" maxlength="180">
+        <p id="import-warning" class="import-warning"></p>
+        <div class="import-actions"><span id="import-count" class="import-stats"></span><button id="import-add" class="quiet" type="button">＋ Thêm câu</button></div>
+        <div class="import-question-list"><nav id="import-question-nav" class="import-question-nav" aria-label="Câu hỏi đã nhận diện"></nav><div id="import-editor" class="import-editor"></div></div>
+        <div class="import-submit"><span id="import-ready" class="import-stats" role="status"></span><button id="import-preview" class="quiet" type="button">Xem thử câu này</button><button id="import-apply" class="primary" type="button">Lưu đề và ôn tập →</button></div>
+      </div>
+    </section>
+    <noscript><p class="notice">Hãy mở trang bằng Safari hoặc Chrome có bật JavaScript để làm bài tương tác.</p></noscript>
+    <main id="main">
+      <section id="welcome" class="welcome panel" aria-labelledby="welcome-title">
+        <div class="welcome-copy"><span class="eyebrow">ĐẢO KIẾN THỨC CỦA BUDDY</span><h1 id="welcome-title">Chơi một chút,<br>giỏi thêm mỗi ngày!</h1><p>Một bộ ôn tập chung cho Tiếng Anh 4 · Tập 1.<br>Khám phá 18 thử thách và sưu tầm sao kiến thức!</p><div class="chips"><span>18 bài nhỏ</span><span>9 dạng câu hỏi</span><span>2 bài kéo chữ vào hình</span></div><div class="actions"><button id="start" class="primary" type="button">Bắt đầu chuyến khám phá →</button><button id="resume" class="secondary" type="button" hidden>Tiếp tục bài đang làm</button><button id="picture-start" class="quiet" type="button">🧩 Thử bài kéo chữ vào hình</button></div><p class="music-hint small muted">♪ Nhạc nhẹ bắt đầu khi con chơi. Con có thể tắt nhạc bất cứ lúc nào.</p><p id="saved-info" class="muted small"></p></div>
+        <img class="welcome-buddy" src="../images/buddy/buddy-wave.png" width="280" height="280" alt="Buddy chào con">
+        <div class="welcome-note"><strong>Sai một chút cũng không sao.</strong> Buddy sẽ giải thích và chỉ cho con bài học cần xem lại. <button id="restore-round" class="quiet" type="button" hidden>Khôi phục lượt trước</button></div>
+      </section>
+      <section id="workspace" hidden aria-label="Làm bài ôn tập">
+        <div class="workspace-top"><div><span class="eyebrow">MỖI NGÀY MỘT CHÚT TIẾN BỘ</span><h1>Ôn tập cùng Buddy</h1></div></div>
+        <div class="workspace-grid">
+          <aside class="navigator panel" aria-label="Danh sách 18 bài ôn tập"><div class="navigator-title"><strong>🗺️ Hành trình của con</strong><span id="done-count" class="muted small"></span></div><div id="remaining-count" class="remaining-count"></div><div id="question-nav" class="question-nav"></div><div class="nav-legend"><span><i class="legend-done"></i>Đã đúng</span><span><i class="legend-missed"></i>Cần luyện</span><span><i class="legend-draft"></i>Đang làm</span><span><i class="legend-empty"></i>Chưa làm</span></div><div id="milestones" class="milestones" aria-label="Huy hiệu chăm chỉ"></div><div class="buddy-coach"><img id="coach-buddy" src="../images/buddy/buddy-listening.png" width="115" height="115" alt="Buddy đồng hành"><p id="buddy-message">Từng bước nhỏ, con sẽ làm được!</p></div><button id="all-questions" class="quiet" type="button" hidden>Về đủ 18 bài</button></aside>
+          <div class="question-column"><div class="progress-line"><span id="progress-text"></span><span id="mode-label">Bộ ôn tập chung</span></div><div class="progress-track"><div id="progress-fill"></div></div>
+            <article id="question-card" class="panel question-card" aria-labelledby="question-title">
+              <div class="question-heading"><div><span id="question-type" class="eyebrow"></span><h2 id="question-title" tabindex="-1"></h2></div><button id="retake-question" class="quiet" type="button">Làm lại câu này</button></div><p id="instruction" class="instruction"></p>
+              <div class="question-scroll" id="question-scroll"><div id="question-content"></div><div id="interaction-note" class="interaction-note" role="status" aria-live="polite"></div>
+              <p id="answer-notice" class="notice" role="status" hidden></p>
+              <div id="feedback" class="feedback" aria-live="polite" hidden></div>
+              </div><div class="quiz-controls"><button id="previous" class="quiet" type="button">← Bài trước</button><div class="check-actions"><button id="check" class="primary" type="button">Kiểm tra đáp án</button><button id="retry" class="secondary" type="button" hidden>Thử lại phần sai</button><button id="reveal" class="quiet" type="button" hidden>Xem đáp án</button></div><button id="next" class="secondary" type="button">Bài tiếp →</button></div>
+            </article>
+          </div>
+          <aside class="scoreboard panel" aria-labelledby="scoreboard-title"><div class="scoreboard-heading"><div><span class="eyebrow">MỖI NỖ LỰC ĐỀU ĐƯỢC GHI NHẬN</span><h2 id="scoreboard-title">Kho báu kiến thức</h2></div><span id="knowledge-stars" class="knowledge-stars"></span></div><div id="live-score" class="live-score" aria-live="polite"></div><p class="score-explainer">Mỗi ý đúng lần đầu = 10 điểm. Thử lại giúp con nhận thêm sao kiến thức; điểm lần đầu được giữ nguyên.</p><div id="score-grid" class="score-grid" aria-label="Điểm từng bài"></div><div class="round-actions"><button id="show-results" class="quiet" type="button">Xem tổng kết</button><button id="new-round" class="secondary" type="button">Làm lượt mới</button></div></aside>
+        </div>
+      </section>
+      <section id="results" class="panel result" hidden aria-labelledby="result-title"><img src="../images/buddy/buddy-celebrating.png" width="150" height="150" alt="Buddy động viên con"><span class="eyebrow">NHÌN LẠI HÀNH TRÌNH</span><h1 id="result-title" tabindex="-1">Mỗi lần luyện, thêm một lần nhớ!</h1><p id="result-progress"></p><div id="score-cards" class="score-cards"></div><p class="small muted">Điểm lần đầu được giữ nguyên khi thử lại. Tiến độ được lưu trên trình duyệt này.</p><div class="actions result-actions"><button id="continue" class="primary" type="button">Tiếp tục ôn tập</button><button id="practice" class="secondary" type="button">Luyện lại phần sai</button><button id="restart" class="quiet" type="button">Làm lại cả bộ</button></div><div id="result-list" class="result-list"></div></section>
+    </main>
+    <footer>Easy Peasy English · Cứ thử nhé, Buddy luôn ở đây!</footer>
+  </div>
+  <audio id="correct-audio" src="../board-game/sounds/correct.wav" preload="none"></audio><audio id="wrong-audio" src="../board-game/sounds/wrong.wav" preload="none"></audio>
+  <audio id="background-music" src="../board-game/Game%20Time%20Fun.mp3" preload="none" loop></audio>
+  <div id="celebration" class="celebration" aria-hidden="true"></div>
+</body>
+</html>

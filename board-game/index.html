@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f6ed">
+  <link rel="icon" href="data:,">
+  <title>Board game cùng Buddy · Easy Peasy English</title>
+  <link rel="stylesheet" href="game.css">
+  <link rel="stylesheet" href="playful.css">
+  <script src="data.js" defer></script>
+  <script src="../audio/manifest.js" defer></script>
+  <script src="engine.js" defer></script>
+  <script src="game.js" defer></script>
+  <script src="navigation.js" defer></script>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="../index.html"><img src="../images/buddy/buddy-wave.png" alt="" width="46" height="46"><span>Easy Peasy English<small>HỌC MỘT CHÚT · VUI THẬT NHIỀU</small></span></a>
+      <div class="header-actions"><button id="sound-toggle" class="secondary sound-toggle" type="button" aria-pressed="true">♫ Âm thanh: Bật</button><a class="back-link" href="../index.html">← Về học từ vựng</a></div>
+    </header>
+    <p id="storage-note" class="notice" role="status" hidden></p>
+    <section id="setup" aria-labelledby="setup-title">
+      <div class="intro">
+        <div><span class="eyebrow">BUDDY'S WORD ADVENTURE</span><h1 id="setup-title">Một đường đi nhỏ.<br>Một kho từ thật to!</h1><p>Tung xúc xắc, khám phá tranh và lắng nghe.<br>Cùng Buddy về đích với những từ con đã học.</p><div class="chips"><span>1 người chơi</span><span>Nhìn tranh & nghe từ</span><span>Global Success 4 · Tập 1</span></div></div>
+        <img class="hero-buddy" src="../images/buddy/buddy-celebrating.png" alt="Buddy chào đón con đến trò chơi" width="260" height="260">
+      </div>
+      <div class="setup-grid">
+        <section class="panel choose-unit"><span class="eyebrow">01 / CHỌN BÀI CON ĐÃ HỌC</span><h2>Hôm nay mình ôn Unit nào?</h2><label for="unit-select">Bài học của con</label><select id="unit-select"></select><p id="unit-description" class="muted"></p><button id="start" class="primary">Bắt đầu chuyến đi →</button><button id="resume" class="secondary" hidden>Chơi tiếp ván đã lưu</button><p id="saved-info" class="muted small"></p></section>
+        <section class="panel rules"><span class="eyebrow">02 / CHƠI THẬT DỄ</span><h2>Ba bước là biết chơi</h2><ol><li><b>Tung xúc xắc</b><span>Đi từ 1 đến 3 ô trên đường.</span></li><li><b>Nhìn hoặc nghe, rồi chọn từ</b><span>Mỗi câu có 3 đáp án. Đúng ngay được 1 sao!</span></li><li><b>Chưa nhớ? Buddy giúp con</b><span>Nhắc đúng Unit, mở thẻ ôn và thử lại.</span></li></ol><p class="rule-note">Không cần vội. Không có đồng hồ đếm ngược.</p></section>
+      </div>
+    </section>
+    <section id="play" hidden aria-label="Bàn chơi">
+      <div class="play-heading"><div><span class="eyebrow">CHUYẾN PHIÊU LƯU CỦA CON</span><h1 id="play-unit"></h1></div><button id="choose-again" class="secondary">Đổi Unit</button></div>
+      <div class="game-grid">
+        <section id="board-panel" class="panel board-panel" aria-label="Đường đi 20 ô">
+          <div id="board-compact-bar" class="board-compact-bar" hidden>
+            <div class="board-compact-info">
+              <span id="compact-status">Ô 0/19 · ★ 0 sao</span>
+              <span class="mini-progress" aria-hidden="true"><span id="mini-progress-fill"></span></span>
+            </div>
+            <button id="toggle-board" class="secondary board-toggle-btn" type="button" aria-expanded="false">Xem bản đồ</button>
+          </div>
+          <div id="board-body" class="board-body">
+            <div class="board-top"><span>START → FINISH</span><span id="position-label"></span></div>
+            <div id="board" class="board"></div>
+            <div class="board-legend"><span>Đi theo đường nối nhé!</span><span>↗ Ô may mắn</span></div>
+            <div class="roll-area"><span id="dice" class="dice" aria-hidden="true">⚀</span><div><button id="roll" class="primary">Tung xúc xắc</button><p id="roll-message" class="small muted" role="status">Buddy đang chờ con ở vạch xuất phát.</p></div></div>
+          </div>
+        </section>
+        <section class="panel challenge" aria-label="Thử thách từ vựng">
+          <div class="score-strip"><span id="stars">★ 0 sao</span><span id="answered">0 câu đã ôn</span></div>
+          <div id="waiting" class="waiting"><img src="../images/buddy/buddy-listening.png" alt="" width="150" height="150"><h2>Sẵn sàng chưa nào?</h2><p>Tung xúc xắc để mở thử thách đầu tiên nhé!</p></div>
+          <div id="question" hidden><span id="question-type" class="eyebrow"></span><h2 id="question-title"></h2><div class="prompt-media"><img id="question-image" alt="Tranh gợi ý cho câu hỏi" hidden><button id="listen" class="listen-button" hidden><span aria-hidden="true">♫</span>Nghe từ</button></div><p id="audio-note" class="small muted" role="status"></p><div id="options" class="options" aria-label="Chọn đáp án"></div><div id="feedback" class="feedback" aria-live="polite" aria-atomic="true"></div><div class="question-actions"><button id="review" class="secondary" hidden>Mở thẻ ôn tập</button><button id="next" class="primary" hidden>Tiếp tục →</button></div></div>
+        </section>
+      </div>
+    </section>
+    <section id="result" class="panel result" hidden aria-labelledby="result-title"><img src="../images/buddy/buddy-celebrating.png" alt="" width="160" height="160"><span class="eyebrow">CON ĐÃ VỀ ĐÍCH!</span><h1 id="result-title">Một chuyến đi thật giỏi!</h1><p id="result-summary"></p><div id="review-list"></div><div class="result-actions"><button id="replay" class="primary">Chơi lại Unit này</button><button id="result-units" class="secondary">Chọn Unit khác</button></div><a class="back-link" href="../index.html">Về học từ vựng →</a></section>
+    <footer>Easy Peasy English · Mỗi lần thử là một lần nhớ thêm.</footer>
+  </div>
+  <dialog id="review-dialog" aria-labelledby="review-title"><button id="close-review" class="dialog-close" aria-label="Đóng thẻ ôn tập">×</button><span id="review-unit" class="eyebrow"></span><img id="review-image" alt="Tranh minh họa từ cần ôn"><h2 id="review-title" lang="en"></h2><p id="review-pron" class="muted"></p><p id="review-meaning"></p><p id="review-example" lang="en"></p><p id="review-audio-note" class="small muted" role="status"></p><button id="review-listen" class="secondary">♫ Nghe từ</button><button id="return-to-game" class="primary">Quay lại trò chơi →</button></dialog>
+  <audio id="background-music" src="Game%20Time%20Fun.mp3" preload="none" loop></audio>
+  <audio id="word-audio" preload="none" playsinline></audio>
+  <audio id="correct-sound" src="sounds/correct.wav" preload="auto"></audio>
+  <audio id="wrong-sound" src="sounds/wrong.wav" preload="auto"></audio>
+  <noscript>Con cần bật JavaScript trên trình duyệt để chơi cùng Buddy.</noscript>
+</body>
+</html>

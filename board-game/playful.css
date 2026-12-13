@@ -1,0 +1,184 @@
+/* The winding trail has room between stops instead of a filled rectangular grid. */
+.app{max-width:1300px;padding-top:0}
+.topbar{padding:12px 0}
+.header-actions{display:flex;align-items:center;gap:18px}
+.sound-toggle{font-size:12px;padding:9px 13px;min-height:40px;white-space:nowrap}
+.play-heading{padding:16px 0 14px}
+.play-heading h1{font-size:25px;margin-top:5px}
+.game-grid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start;gap:20px}
+.board-panel{padding:18px 22px}
+.board-top{margin-bottom:8px}
+.board{display:block;position:relative;isolation:isolate;aspect-ratio:1.56;overflow:visible;background:radial-gradient(ellipse at 50% 35%,#f3f4df88,transparent 65%);margin:5px 3px 0}
+.trail{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:-1}
+.trail path{fill:none;stroke:#d4c69c;stroke-width:14;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:8 20}
+.tile{position:absolute;width:19%;height:15%;min-height:0;transform:translate(-50%,-50%) rotate(-3deg);border-radius:28% 35% 27% 33%;box-shadow:0 4px 0 #d5dfc480;gap:2px;z-index:1}
+.tile:nth-child(3n){transform:translate(-50%,-50%) rotate(4deg);border-radius:35% 25% 34% 26%}
+.tile:nth-child(4n){transform:translate(-50%,-50%) rotate(-1deg)}
+.tile .tile-number{top:4px;left:10px;font-size:11px;color:#51664c;opacity:1}
+.tile-icon{font-size:21px;color:#698664}
+.tile-caption{font-size:9px}
+.tile.visited{opacity:1;background:#a7d3af;border-color:#548762;box-shadow:0 4px 0 #6b9d7590}
+.tile.visited:nth-child(3n){background:#96c9c4;border-color:#477f79}
+.tile.visited:nth-child(3n+1){background:#b2abd8;border-color:#776a9a}
+.tile.special.visited{background:#e8bb7f;border-color:#ab7c3d}
+.tile.visited .tile-number{color:#253f31}
+.trail .trail-progress{stroke:#397656;stroke-width:17;stroke-dasharray:none;opacity:0}
+.trail .trail-progress.traveled{opacity:1}
+.tile:not(.special):not(.endpoint) .tile-icon{display:none}
+.tile .direction-arrow{font-family:"Segoe UI Symbol","Arial",sans-serif;font-size:29px;font-weight:900;line-height:1;color:#244f3e;text-shadow:0 .5px currentColor;opacity:1}
+.tile.active .direction-arrow{position:absolute;right:10px;bottom:3px;margin-top:0;font-size:24px}
+.tile.special .tile-icon{font-size:27px;font-weight:900;color:#794b15}
+.tile.special .tile-caption,.tile.endpoint .tile-caption{font-size:11px;font-weight:800;color:#294e3a}
+.tile.active{outline:3px solid #356652;outline-offset:3px;background:#f8e6ab}
+.tile.active .tile-caption{margin-top:26px}
+.board-walker{position:absolute;width:52px;height:60px;transform:translate(-50%,-68%);transition:left .2s ease-in-out,top .2s ease-in-out;z-index:3;pointer-events:none}
+.board-walker:after{content:'';position:absolute;bottom:6px;left:13px;width:28px;height:7px;background:#57795130;border-radius:50%;z-index:-1}
+.board-walker .pawn{position:static;display:block;width:100%;height:100%;object-fit:contain;transform-origin:50% 90%;animation:buddy-sway 3.4s ease-in-out infinite}
+.board-walker.walking .pawn{animation:buddy-step .21s ease-in-out infinite}
+.board-legend{padding:10px 0;font-size:11px;gap:20px}
+.roll-area{padding-top:12px;gap:12px}
+.dice{height:58px;min-width:60px;font-size:44px;border-radius:14px}
+.roll-area p{font-size:12px;margin-top:5px;min-height:0}
+.roll-area .primary{min-height:43px;padding:10px 16px}
+.challenge{padding:18px 22px}
+.score-strip{padding-bottom:10px;margin-bottom:13px}
+.challenge h2{font-size:21px;margin:6px 0 10px}
+.prompt-media,.prompt-media img{height:clamp(105px,17vh,155px)}
+.prompt-media{margin-bottom:7px}
+#audio-note{margin:5px 0;font-size:12px}
+#audio-note:empty{display:none}
+.option{min-height:43px;padding:7px 12px}
+.options{gap:7px}
+.feedback{font-size:13px;line-height:1.5;margin-top:9px}
+.feedback:not(:empty){padding:9px 12px}
+.question-actions{margin-top:9px}
+.question-actions button{min-height:42px;padding:10px 12px}
+.waiting{padding:36px 0}
+.waiting img,.hero-buddy{animation:buddy-sway 4s ease-in-out infinite;transform-origin:50% 90%}
+.result>img{animation:buddy-celebrate 3s ease-in-out infinite;transform-origin:50% 90%}
+footer{padding:16px 0}
+@media(min-width:651px){
+  .intro{padding:20px 25px 20px 5px;gap:18px}
+  .intro h1{font-size:36px;line-height:1.14;margin:10px 0}
+  .intro p{font-size:15px;line-height:1.6;margin:9px 0}
+  .intro .hero-buddy{width:175px;height:175px}
+  .chips{margin-top:12px}.chips span{font-size:11px;padding:6px 10px}
+  .setup-grid{gap:20px}.setup-grid .panel{padding:21px 25px}
+  .setup-grid h2{font-size:21px;margin:9px 0 15px}
+  .choose-unit label{margin:12px 0 7px}
+  .choose-unit select{min-height:45px;padding:11px}
+  .choose-unit .muted{margin:8px 0;font-size:12px}
+  .choose-unit #saved-info:empty{display:none}
+  .rules ol{margin:10px 0}.rules li{margin:15px 0}
+  .rule-note{padding-top:12px;font-size:12px}
+}
+/* Results use the available width, with the actions before the review list. */
+.result{max-width:950px;margin:20px auto;padding:22px 28px;display:grid;grid-template-columns:150px minmax(0,1fr);column-gap:25px;text-align:left;align-items:center}
+.result>img{grid-column:1;grid-row:1/5;width:145px;height:150px;margin:0}
+.result>.eyebrow,.result>h1,.result>p{grid-column:2}
+.result h1{font-size:29px;margin:8px 0}
+.result>p{font-size:14px;line-height:1.6;margin:5px 0 9px}
+.result-actions{grid-column:2;grid-row:4;justify-content:flex-start;margin:7px 0 12px;gap:9px}
+.result-actions button{font-size:13px;padding:10px 15px}
+.result>.back-link{grid-column:1/-1;text-align:center;padding:12px 0 0}
+#review-list{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;border-top:1px solid var(--line);margin-top:13px;padding-top:10px}
+#review-list>h2{grid-column:1/-1;font-size:18px;margin:0 0 4px}
+.review-item{margin:0;padding:10px 12px;min-width:0}
+.review-item>div{min-width:0;overflow-wrap:anywhere}
+.review-item small{line-height:1.5;font-size:12px}
+.review-item button{min-height:39px;padding:9px 12px}
+@keyframes buddy-sway{0%,100%{transform:rotate(-2deg) translateY(0)}50%{transform:rotate(2deg) translateY(-3px)}}
+@keyframes buddy-step{0%,100%{transform:rotate(-5deg) translateY(0)}50%{transform:rotate(5deg) translateY(-7px)}}
+@keyframes buddy-celebrate{0%,70%,100%{transform:translateY(0) rotate(0)}78%{transform:translateY(-8px) rotate(-3deg)}86%{transform:translateY(0) rotate(3deg)}94%{transform:translateY(-4px) rotate(-2deg)}}
+@media(min-width:900px) and (max-height:760px){
+  .topbar{padding:8px 0}.brand img{height:36px;width:36px}.brand{font-size:17px}
+  .play-heading{padding:10px 0}.play-heading h1{font-size:22px}.play-heading .eyebrow{font-size:9px}
+  .board{aspect-ratio:1.85}.board-panel,.challenge{padding:14px 19px}
+  .prompt-media,.prompt-media img{height:105px}.score-strip{margin-bottom:10px;padding-bottom:8px}
+  .challenge h2{font-size:19px}.option{min-height:39px;padding:5px 10px}.option .letter{height:25px}
+  .feedback{margin-top:7px;font-size:12px}.question-actions{margin-top:7px}
+  .result{margin:12px auto;padding:17px 24px}.result>img{height:120px}.result h1{font-size:25px}footer{padding:10px 0}
+}
+@media(max-width:900px) and (min-width:651px){
+  .app{padding:0 18px}.game-grid{gap:14px;grid-template-columns:1fr 1fr}
+  .board-panel,.challenge{padding:16px}.board{aspect-ratio:1.2}
+  .tile{width:21%;height:15%}.tile-caption{font-size:8px}.tile .tile-number{left:6px;font-size:10px}
+  .board-walker{width:44px;height:52px}.board-legend{font-size:9px;gap:10px}.header-actions{gap:10px}
+}
+.board-compact-bar{display:none}
+.listen-button.is-playing,#review-listen.is-playing{background:#d7cdec;box-shadow:0 0 0 3px #7962aa33}
+@media(min-width:651px){
+  .board-panel.is-collapsed .board-body{display:block}
+}
+@media(max-width:650px){
+  .app{padding:0 12px}
+  .topbar{flex-wrap:nowrap;gap:8px;padding:6px 0;min-height:42px;max-height:48px}
+  .brand{flex:1;min-width:0;font-size:14px;gap:7px}
+  .brand img{width:28px;height:28px}
+  .brand span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brand small{display:none}
+  .header-actions{gap:8px;flex-shrink:0}.header-actions .back-link{display:none}
+  .sound-toggle{font-size:11px;min-height:32px;padding:5px 10px;border-radius:999px}
+  .play-heading{padding:7px 0 6px;gap:8px}
+  .play-heading .eyebrow{display:none}
+  .play-heading>div{min-width:0;flex:1}
+  .play-heading h1{font-size:16px;line-height:1.25;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .play-heading button{font-size:11px;min-height:30px;padding:5px 11px;border-radius:999px;flex-shrink:0}
+  .game-grid{grid-template-columns:1fr;gap:8px}
+  .board-panel{padding:12px 14px;border-radius:18px}
+  .board-panel.is-collapsed{padding:7px 12px}
+  .board-panel.is-collapsed .board-body{display:none}
+  .board-compact-bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .board-panel:not(.is-collapsed) .board-compact-bar{margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  .board-compact-info{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+  #compact-status{font-size:12px;font-weight:800;color:var(--ink);white-space:nowrap}
+  .mini-progress{flex:1;min-width:44px;max-width:96px;height:7px;background:#e5eadb;border-radius:999px;overflow:hidden}
+  #mini-progress-fill{display:block;height:100%;width:0%;background:var(--green);border-radius:999px;transition:width .25s ease}
+  .board-toggle-btn{font-size:11px;min-height:30px;padding:4px 10px;border-radius:999px;white-space:nowrap;flex-shrink:0}
+  .board-top{font-size:10px;margin-bottom:6px}
+  .board{aspect-ratio:1.18;margin-top:4px}
+  .tile{width:21%;height:16.5%;border-radius:11px;gap:1px;padding:2px 3px}
+  .tile .tile-number{font-size:9px;top:2px;left:5px;line-height:1}
+  .tile .direction-arrow{font-size:19px;margin-top:6px}
+  .tile.active .direction-arrow{font-size:15px;right:5px;bottom:2px;margin-top:0}
+  .tile.special .tile-icon,.tile.endpoint .tile-icon{position:absolute;top:2px;right:5px;font-size:11px;line-height:1}
+  .tile.special .tile-caption,.tile.endpoint .tile-caption{font-size:8.5px;line-height:1.1;margin-top:10px;white-space:nowrap}
+  .tile.active .tile-caption{margin-top:18px;font-size:8px}
+  .board-walker{width:34px;height:40px}
+  .board-walker:after{bottom:3px;left:7px;width:20px;height:5px}
+  .board-legend{font-size:10px;padding:8px 0}
+  .roll-area{padding-top:10px;gap:10px}
+  .dice{min-width:50px;height:50px;font-size:38px;border-radius:12px}
+  .roll-area p{font-size:11px}
+  .roll-area .primary{font-size:14px;min-height:42px;padding:9px 14px}
+  .challenge{padding:10px 12px;border-radius:18px}
+  .score-strip{padding-bottom:6px;margin-bottom:6px;font-size:11px}
+  #stars{padding:3px 9px}
+  #answered{padding-top:3px}
+  .waiting{padding:14px 0}
+  .waiting img{width:84px;height:84px}
+  .challenge .eyebrow{font-size:9.5px;letter-spacing:1.2px}
+  .challenge h2{font-size:17px;margin:2px 0 6px;line-height:1.25}
+  .prompt-media{border-radius:13px;margin-bottom:4px}
+  .prompt-media.is-listen{height:auto;padding:12px}
+  .prompt-media.is-picture,.prompt-media.is-picture img{height:115px}
+  .listen-button{padding:9px 18px;gap:10px;font-size:14px;min-height:42px;border-radius:12px}
+  .listen-button span{font-size:22px}
+  #audio-note{margin:2px 0 5px;font-size:11px;line-height:1.35}
+  .options{gap:6px}
+  .option{min-height:40px;padding:6px 10px;font-size:14px;gap:10px;border-radius:12px}
+  .option .letter{min-width:24px;height:24px;font-size:11px;border-radius:7px}
+  .feedback{font-size:12px;line-height:1.4;margin-top:6px;border-radius:10px}
+  .feedback:not(:empty){padding:7px 10px}
+  .question-actions{margin-top:6px;gap:6px}
+  .question-actions button{min-height:38px;padding:7px 10px;font-size:12px;border-radius:11px}
+  footer{padding:12px 0;font-size:10px}
+  .result{display:grid;grid-template-columns:75px minmax(0,1fr);gap:0 13px;padding:19px;margin:18px auto}
+  .result>img{width:75px;height:100px;grid-row:1/4}.result>.eyebrow{font-size:9px;letter-spacing:1px}
+  .result h1{font-size:23px;line-height:1.2}.result>p{font-size:13px}.result-actions{grid-column:1/-1;grid-row:4;flex-direction:row;flex-wrap:wrap;margin-top:15px}
+  .result-actions button{flex:1;font-size:12px;padding:11px 10px}
+  #review-list{grid-template-columns:1fr;gap:8px}.result>.back-link{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  .board-walker{transition:none}.board-walker .pawn,.waiting img,.hero-buddy,.result>img{animation:none}
+}
