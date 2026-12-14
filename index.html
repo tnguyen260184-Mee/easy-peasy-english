@@ -9,6 +9,9 @@
     <meta name="theme-color" content="#245c45" />
     <link rel="icon" href="data:," />
     <title>Easy Peasy English – Từ vựng lớp 4 · Tập 1</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&display=swap" />
     <style>
       :root {
         --purple: #7dc29c;
@@ -919,7 +922,8 @@
         .wrap .learning-tabs .tab-unit-suffix { display:none; }
       }
     </style>
-    <link rel="stylesheet" href="review/nav.css">
+    <link rel="stylesheet" href="review/nav.css?v=20261214" />
+    <link rel="stylesheet" href="shared-ui.css?v=20261214" />
   </head>
   <body>
     <div class="wrap">
@@ -941,7 +945,7 @@
           <div class="pill">🔤 <span class="stat-label">Từ vựng: </span><span id="wordCount">0</span></div>
         </div>
       </header>
-      <nav class="learning-tabs" aria-label="Chọn phần học"><a href="index.html" aria-current="page">Học từ vựng</a><a id="reviewTabLink" class="tab-review" href="review/index.html?resume=1">Ôn tập</a><a id="boardGameLink" class="tab-game" href="board-game/index.html?unit=1&word=0">🎲 Board game<span class="tab-unit-suffix"> · Unit 1</span></a></nav>
+      <nav class="learning-tabs main-nav" aria-label="Chọn phần học"><a class="tab-vocab" href="index.html" aria-current="page">📚 Học từ vựng</a><a id="reviewTabLink" class="tab-review" href="review/index.html?resume=1">✏️ Ôn tập</a><a id="boardGameLink" class="tab-game" href="board-game/index.html?unit=1&word=0">🎲 Board game<span class="tab-unit-suffix"> · Unit 1</span></a></nav>
       <p id="reviewReturn" class="review-return" hidden>Con đang xem lại bài học. <a id="reviewReturnLink" href="review/index.html?resume=1">Tiếp tục bài ôn tập →</a></p>
       <div class="toolbar">
         <div id="unitWrap">
@@ -957,7 +961,6 @@
           />
         </div>
       </div>
-      <div class="game-launch" id="gameLaunch" hidden></div>
       <div class="layout">
         <main class="panel study-panel">
           <h2>🎧 Học từ vựng</h2>
@@ -1049,6 +1052,7 @@
             </div>
             <audio id="studentAudio" controls playsinline hidden></audio>
             <audio id="vocabAudio" preload="auto" playsinline hidden></audio>
+            <audio id="scoreFeedbackAudio" preload="auto" playsinline hidden></audio>
             <details class="record-info"><summary>Thông tin về điểm & micro</summary>            <div class="record-help">
               Điểm là mức độ khớp giữa từ mục tiêu và văn bản nhận diện giọng
               nói, không phải đánh giá ngữ âm tuyệt đối. Bản thu nghe lại được lưu tạm trên thiết bị. Nhận diện giọng nói có thể gửi âm thanh tới dịch vụ của trình duyệt và cần mạng; khi offline vẫn có thể thu âm và nghe lại.
@@ -1065,7 +1069,7 @@
       </div>
       <footer class="buddy-footer"><img src="images/buddy/buddy-celebrating.png" width="40" height="40" alt="" /><span>Easy Peasy English · Học thật dễ, vui mỗi ngày!</span><img src="images/buddy/decor-eggs.png" width="48" height="44" alt="" /></footer>
     </div>
-    <script src="audio/manifest.js"></script>
+    <script src="audio/manifest.js?v=20261214"></script>
     <script>
       // Nguồn: tu_vung_tieng_anh_4_tap_1.md (bảng tổng hợp, không nhập lặp bảng theo Unit).
       const units = [
@@ -1870,13 +1874,92 @@
           catch { return false; }
         }) || "";
       }
-      function detachRecognition(rec) {
+      function detachRecognition(rec, shouldAbort = false) {
         if (!rec) return;
         try { rec.onstart = null; } catch {}
         try { rec.onresult = null; } catch {}
         try { rec.onerror = null; } catch {}
         try { rec.onend = null; } catch {}
-        try { rec.abort(); } catch {}
+        if (shouldAbort) {
+          try { rec.abort(); } catch {}
+        }
+      }
+      let feedbackAudioCtx = null;
+      let feedbackUnlocked = false;
+      function unlockScoreFeedbackAudio() {
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!feedbackAudioCtx && Ctx) {
+            feedbackAudioCtx = new Ctx();
+          }
+          if (feedbackAudioCtx && (feedbackAudioCtx.state === "suspended" || feedbackAudioCtx.state === "interrupted")) {
+            feedbackAudioCtx.resume().catch(() => {});
+          }
+        } catch {}
+        if (feedbackUnlocked) return;
+        const sfx = $("scoreFeedbackAudio");
+        if (!sfx) return;
+        feedbackUnlocked = true;
+        try {
+          if (!sfx.getAttribute("src")) {
+            sfx.src = SILENT_WAV_URI;
+            const p = sfx.play();
+            if (p && typeof p.then === "function") {
+              p.then(() => {
+                try { sfx.pause(); sfx.currentTime = 0; } catch {}
+              }).catch(() => { feedbackUnlocked = false; });
+            }
+          }
+        } catch { feedbackUnlocked = false; }
+      }
+      function playFeedbackSynth(isCelebrate) {
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!feedbackAudioCtx && Ctx) feedbackAudioCtx = new Ctx();
+          if (!feedbackAudioCtx) return;
+          if (feedbackAudioCtx.state === "suspended" || feedbackAudioCtx.state === "interrupted") {
+            feedbackAudioCtx.resume().catch(() => {});
+          }
+          const now = feedbackAudioCtx.currentTime;
+          const notes = isCelebrate ? [523.25, 659.25, 783.99, 1046.5] : [392.0, 369.99, 349.23, 311.13];
+          notes.forEach((freq, idx) => {
+            const osc = feedbackAudioCtx.createOscillator();
+            const gain = feedbackAudioCtx.createGain();
+            osc.type = isCelebrate ? "triangle" : "sine";
+            const t0 = now + idx * (isCelebrate ? 0.1 : 0.16);
+            const dur = isCelebrate ? 0.22 : 0.24;
+            osc.frequency.setValueAtTime(freq, t0);
+            if (!isCelebrate) osc.frequency.exponentialRampToValueAtTime(freq * 0.94, t0 + dur);
+            gain.gain.setValueAtTime(0.001, t0);
+            gain.gain.linearRampToValueAtTime(0.18, t0 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+            osc.connect(gain);
+            gain.connect(feedbackAudioCtx.destination);
+            osc.start(t0);
+            osc.stop(t0 + dur + 0.02);
+          });
+        } catch {}
+      }
+      function playScoreFeedback(score) {
+        if (typeof score !== "number" || Number.isNaN(score)) return;
+        const isCelebrate = score >= 80;
+        const src = isCelebrate ? "audio/sfx/celebrate.mp3" : "audio/sfx/sad.mp3";
+        const sfx = $("scoreFeedbackAudio");
+        if (!sfx) {
+          playFeedbackSynth(isCelebrate);
+          return;
+        }
+        try {
+          sfx.pause();
+          sfx.src = src;
+          sfx.currentTime = 0;
+          const p = sfx.play();
+          if (p && typeof p.catch === "function") {
+            p.catch(() => playFeedbackSynth(isCelebrate));
+          }
+        } catch {
+          playFeedbackSynth(isCelebrate);
+        }
       }
       function pickBestHeard(expected, candidates) {
         const clean = (candidates || []).map((t) => String(t || "").trim()).filter(Boolean);
@@ -2234,9 +2317,10 @@
         clearTimeout(session.timeout);
         clearTimeout(session.startTimeout);
         clearTimeout(session.listenTimeout);
+        clearTimeout(session.retryTimer);
         clearInterval(timerId);
         timerId = null;
-        detachRecognition(session.recognition);
+        detachRecognition(session.recognition, false);
         if (recognition === session.recognition) recognition = null;
         $("stopRecordBtn").disabled = true;
         $("stopRecordBtn").textContent = "⏹ Dừng & chấm điểm";
@@ -2249,19 +2333,63 @@
             : "";
           $("transcript").textContent = recognitionMessage(session.error || "no-speech") + playbackNote + " Chưa có dữ liệu để chấm điểm.";
         } else {
-          const praise = score === 100 ? "Xuất sắc! ⭐" : score >= 75 ? "Rất cố gắng! Hãy thử thêm lần nữa nhé." : "Em nghe mẫu rồi thử lại nhé.";
+          const praise = score === 100
+            ? "Xuất sắc! ⭐🎉"
+            : score >= 80
+              ? "Giỏi lắm! Chúc mừng em! 🎉"
+              : "Cố lên nhé! Em nghe mẫu rồi thử lại nha.";
           $("transcript").textContent = `Từ cần đọc: “${session.expected}” · Máy nhận diện: “${heard}” · ${praise}`;
+          playScoreFeedback(score);
         }
         $("status").textContent = score === null ? "Chưa có điểm nhận diện. Em hãy bấm Thu âm để thử lại." : "Đã chấm điểm theo mức độ khớp văn bản nhận diện.";
         recordingControls(false);
       }
       function failRecognition(session, error) {
         if (recordSession !== session || session.finished) return;
-        session.error = error;
+        const errCode = error || "start";
+        const hasText = Boolean((session.finalText + " " + session.interimText).trim());
+        if (errCode === "aborted") {
+          if (session.stopped || hasText) {
+            session.recognitionEnded = true;
+            finishScoring(session);
+            return;
+          }
+          if (!session.retriedAborted && SpeechRecognitionAPI && (Date.now() - recordingStartedAt < 2500)) {
+            session.retriedAborted = true;
+            clearTimeout(session.startTimeout);
+            clearTimeout(session.listenTimeout);
+            detachRecognition(session.recognition, false);
+            session.recognition = null;
+            if (recognition === session.recognition) recognition = null;
+            $("transcript").textContent = "🎙️ Đang kết nối lại micro…";
+            session.retryTimer = setTimeout(() => {
+              if (recordSession !== session || session.finished || session.stopped) return;
+              try {
+                const rec = new SpeechRecognitionAPI();
+                recognition = rec;
+                session.recognition = rec;
+                attachRecognitionEvents(rec, session);
+                session.startTimeout = setTimeout(() => failRecognition(session, "start-timeout"), 8000);
+                rec.start();
+              } catch {
+                failRecognition(session, "start");
+              }
+            }, 300);
+            return;
+          }
+        }
+        if (errCode === "no-speech" && hasText) {
+          session.recognitionEnded = true;
+          if (isRecording) stopRecording();
+          else finishScoring(session);
+          return;
+        }
+        session.error = errCode;
         session.recognitionEnded = true;
         clearTimeout(session.startTimeout);
         clearTimeout(session.listenTimeout);
-        detachRecognition(session.recognition);
+        clearTimeout(session.retryTimer);
+        detachRecognition(session.recognition, false);
         if (recognition === session.recognition) recognition = null;
         if (isRecording) stopRecording();
         else finishScoring(session);
@@ -2332,9 +2460,10 @@
           clearTimeout(recordSession.timeout);
           clearTimeout(recordSession.startTimeout);
           clearTimeout(recordSession.listenTimeout);
-          detachRecognition(recordSession.recognition);
+          clearTimeout(recordSession.retryTimer);
+          detachRecognition(recordSession.recognition, true);
         }
-        detachRecognition(recognition);
+        detachRecognition(recognition, true);
         recognition = null;
         cleanupMediaCapture();
         isRecording = false;
@@ -2349,8 +2478,9 @@
           $("transcript").textContent = "Trình duyệt chưa cho phép thu âm tại trang này. Hãy mở file bằng Chrome/Edge hoặc dùng HTTPS/localhost.";
           return;
         }
+        unlockScoreFeedbackAudio();
         stopVocabAudio();
-        detachRecognition(recognition);
+        detachRecognition(recognition, false);
         recognition = null;
         cleanupMediaCapture();
 
@@ -2471,10 +2601,12 @@
       function stopRecording() {
         const session = recordSession;
         if (!isRecording || !session) return;
+        unlockScoreFeedbackAudio();
         isRecording = false;
         session.stopped = true;
         clearTimeout(session.startTimeout);
         clearTimeout(session.listenTimeout);
+        clearTimeout(session.retryTimer);
         clearInterval(timerId);
         timerId = null;
         $("stopRecordBtn").disabled = true;
@@ -2489,8 +2621,12 @@
             session.recognitionEnded = true;
             finishScoring(session);
           }, waitMs);
-          try { session.recognition.stop(); } catch (error) {
-            session.error ||= "start";
+          if (session.recognition) {
+            try { session.recognition.stop(); } catch (error) {
+              session.error ||= "start";
+              session.recognitionEnded = true;
+            }
+          } else {
             session.recognitionEnded = true;
           }
         }
@@ -2564,6 +2700,6 @@
       render();
       $("appBootNotice").remove();
     </script>
-    <script src="study-game.js"></script>
+    <script src="study-game.js?v=20261214"></script>
   </body>
 </html>

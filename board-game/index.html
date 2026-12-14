@@ -6,20 +6,25 @@
   <meta name="theme-color" content="#f7f6ed">
   <link rel="icon" href="data:,">
   <title>Board game cùng Buddy · Easy Peasy English</title>
-  <link rel="stylesheet" href="game.css">
-  <link rel="stylesheet" href="playful.css">
-  <script src="data.js" defer></script>
-  <script src="../audio/manifest.js" defer></script>
-  <script src="engine.js" defer></script>
-  <script src="game.js" defer></script>
-  <script src="navigation.js" defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&display=swap">
+  <link rel="stylesheet" href="game.css?v=20261214">
+  <link rel="stylesheet" href="playful.css?v=20261214">
+  <link rel="stylesheet" href="../shared-ui.css?v=20261214">
+  <script src="data.js?v=20261214" defer></script>
+  <script src="../audio/manifest.js?v=20261214" defer></script>
+  <script src="engine.js?v=20261214" defer></script>
+  <script src="game.js?v=20261214" defer></script>
+  <script src="navigation.js?v=20261214" defer></script>
 </head>
 <body>
   <div class="app">
     <header class="topbar">
       <a class="brand" href="../index.html"><img src="../images/buddy/buddy-wave.png" alt="" width="46" height="46"><span>Easy Peasy English<small>HỌC MỘT CHÚT · VUI THẬT NHIỀU</small></span></a>
-      <div class="header-actions"><button id="sound-toggle" class="secondary sound-toggle" type="button" aria-pressed="true">♫ Âm thanh: Bật</button><a class="back-link" href="../index.html">← Về học từ vựng</a></div>
+      <div class="header-actions"><button id="sound-toggle" class="secondary sound-toggle" type="button" aria-pressed="true">♫ Âm thanh: Bật</button></div>
     </header>
+    <nav class="learning-tabs main-nav" aria-label="Chọn phần học"><a class="tab-vocab back-link" href="../index.html">📚 Học từ vựng</a><a class="tab-review" href="../review/index.html?resume=1">✏️ Ôn tập</a><a class="tab-game" href="index.html" aria-current="page">🎲 Board game</a></nav>
     <p id="storage-note" class="notice" role="status" hidden></p>
     <section id="setup" aria-labelledby="setup-title">
       <div class="intro">

@@ -1,0 +1,268 @@
+/* Shared design system: unified Grade-4 typography and prominent 3-tab navigation across all 3 screens. */
+:root {
+  --app-font: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+html, body {
+  font-family: var(--app-font) !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select, textarea, a {
+  font-family: var(--app-font);
+}
+
+/* Preserve crisp arrow glyphs on board game tiles */
+.tile .direction-arrow {
+  font-family: "Segoe UI Symbol", "Arial", sans-serif !important;
+}
+
+/* ===== Prominent 3-Tab Primary Navigation (shared across all 3 pages) ===== */
+.main-nav {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 6px;
+  background: #e3ead6;
+  border: 1.5px solid #c6d5b6;
+  border-radius: 18px;
+  margin: 14px 0 16px;
+  box-shadow: 0 4px 12px rgba(34, 79, 57, 0.09);
+}
+
+.main-nav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 46px;
+  padding: 9px 20px;
+  border-radius: 13px;
+  text-decoration: none;
+  font-family: var(--app-font);
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.15s ease;
+}
+
+.main-nav a:hover {
+  transform: translateY(-1px);
+  filter: brightness(0.98);
+}
+
+.main-nav a:active {
+  transform: translateY(1px);
+}
+
+.main-nav a:focus-visible {
+  outline: 3px solid #785a9c;
+  outline-offset: 3px;
+}
+
+/* Tab 1: Học từ vựng (vibrant emerald/sage) */
+.main-nav a.tab-vocab {
+  background: linear-gradient(135deg, #d5ecd8, #b5ddc0);
+  color: #184730;
+  border: 1.5px solid #78b388;
+  box-shadow: 0 3px 0 #7bb48b;
+}
+
+.main-nav a.tab-vocab[aria-current="page"] {
+  background: linear-gradient(135deg, #2d7c57, #1d523a);
+  color: #ffffff;
+  border: 1.5px solid #143c2a;
+  box-shadow: 0 3px 0 #123626, inset 0 0 0 2px rgba(255, 255, 255, 0.32);
+}
+
+/* Tab 2: Ôn tập (warm golden yellow - always bright & clear) */
+.main-nav a.tab-review {
+  background: linear-gradient(135deg, #ffeb9f, #f2c44d);
+  color: #4a3309;
+  border: 1.5px solid #d4a128;
+  box-shadow: 0 3px 0 #c8941e;
+}
+
+.main-nav a.tab-review[aria-current="page"] {
+  background: linear-gradient(135deg, #f8ca3e, #df9f14);
+  color: #332103;
+  border: 2px solid #966806;
+  box-shadow: 0 3px 0 #966806, inset 0 0 0 2px rgba(255, 248, 214, 0.55);
+}
+
+/* Tab 3: Board game (vibrant teal/mint) */
+.main-nav a.tab-game {
+  background: linear-gradient(135deg, #c4ede8, #92d5cd);
+  color: #114841;
+  border: 1.5px solid #5aaea4;
+  box-shadow: 0 3px 0 #52a298;
+}
+
+.main-nav a.tab-game[aria-current="page"] {
+  background: linear-gradient(135deg, #227c71, #155850);
+  color: #ffffff;
+  border: 1.5px solid #0e403a;
+  box-shadow: 0 3px 0 #0c3832, inset 0 0 0 2px rgba(255, 255, 255, 0.32);
+}
+
+/* ===== Unified Grade-4 Typography Across Desktop (>= 761px) ===== */
+@media (min-width: 761px) {
+  body {
+    font-size: 17px;
+    line-height: 1.55;
+  }
+
+  /* Normalize Review app oversized 24px/54px down to unified Grade-4 scale */
+  body .brand > a {
+    font-size: 25px;
+    font-weight: 800;
+  }
+
+  body .brand small {
+    font-size: 13.5px;
+  }
+
+  .welcome h1,
+  .intro h1 {
+    font-size: 34px;
+    line-height: 1.18;
+    font-weight: 800;
+  }
+
+  .study-panel > h2,
+  .record-box .record-title,
+  .vocabulary-panel h2,
+  .setup-grid h2,
+  .challenge h2,
+  .question-heading h2,
+  .scoreboard-heading h2 {
+    font-size: 22px;
+    line-height: 1.25;
+    font-weight: 800;
+  }
+
+  .play-heading h1,
+  .workspace-top h1 {
+    font-size: 26px;
+    line-height: 1.2;
+    font-weight: 800;
+  }
+
+  /* Keep Review working mode crisp on desktop 100dvh */
+  .review-working .main-nav {
+    margin: 0;
+    padding: 4px;
+    gap: 6px;
+    border-radius: 15px;
+  }
+
+  .review-working .main-nav a {
+    font-size: 15px;
+    min-height: 40px;
+    padding: 7px 14px;
+    border-radius: 11px;
+  }
+
+  .review-working .question-heading h2 {
+    font-size: 24px;
+  }
+
+  .review-working .instruction {
+    font-size: 16.5px;
+  }
+
+  .review-working .question-card .choice,
+  .review-working .answer-chip.match-button,
+  .review-working .match-prompt,
+  .review-working .match-drop-target {
+    font-size: 17.5px;
+  }
+}
+
+/* ===== Unified Grade-4 Typography & Nav Across Mobile (<= 760px) ===== */
+@media (max-width: 760px) {
+  body {
+    font-size: 15.5px !important;
+    line-height: 1.45 !important;
+  }
+
+  /* Unified brand header across all 3 apps */
+  header h1,
+  .topbar .brand > span,
+  .brand > a {
+    font-size: 17px !important;
+    font-weight: 800 !important;
+    line-height: 1.2 !important;
+  }
+
+  .main-nav {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    width: 100% !important;
+    gap: 6px !important;
+    padding: 5px !important;
+    margin: 2px 0 8px !important;
+    border-radius: 15px !important;
+  }
+
+  .main-nav a {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px !important;
+    padding: 7px 6px !important;
+    font-size: 13.5px !important;
+    font-weight: 800 !important;
+    border-radius: 11px !important;
+    gap: 4px !important;
+    text-align: center;
+  }
+
+  .main-nav .tab-unit-suffix {
+    display: none !important;
+  }
+
+  /* Unified mobile section & question headings */
+  .study-panel > h2,
+  .record-box .record-title,
+  .vocabulary-panel h2,
+  .challenge h2,
+  .question-heading h2,
+  .waiting h2 {
+    font-size: 18.5px !important;
+    line-height: 1.25 !important;
+    font-weight: 800 !important;
+  }
+
+  .play-heading h1,
+  .workspace-top h1 {
+    font-size: 18px !important;
+    font-weight: 800 !important;
+  }
+
+  .option,
+  .choice,
+  .btn,
+  .primary,
+  .secondary,
+  .quiet {
+    font-size: 15px;
+    font-weight: 700;
+  }
+}
+
+@media (max-width: 370px) {
+  .main-nav {
+    gap: 4px !important;
+    padding: 4px !important;
+  }
+
+  .main-nav a {
+    font-size: 12.5px !important;
+    padding: 6px 4px !important;
+    min-height: 40px !important;
+  }
+}
