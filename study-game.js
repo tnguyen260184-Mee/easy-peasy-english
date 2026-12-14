@@ -1,18 +1,23 @@
 (function () {
   'use strict';
   const select = document.getElementById('unitSelect');
+  const link = document.getElementById('boardGameLink');
   const launch = document.getElementById('gameLaunch');
-  const label = document.createElement('span');
-  label.className = 'game-launch-label'; label.textContent = '🎲 Ôn bài bằng trò chơi';
-  const link = document.createElement('a');
-  link.className = 'game-launch-link'; link.id = 'boardGameLink';
-  launch.append(label, link); launch.hidden = false;
-  document.querySelector('.toolbar').append(launch);
+  if (launch) launch.hidden = true;
+  if (!select || !link) return;
+
   function updateLink() {
     const unit = currentUnit();
+    if (!unit) return;
     link.href = `board-game/index.html?unit=${unit.unit}&word=${wordIndex}`;
-    link.textContent = `🎲 Board game · Unit ${unit.unit}`;
+    const suffix = link.querySelector('.tab-unit-suffix');
+    if (suffix) {
+      suffix.textContent = ` · Unit ${unit.unit}`;
+    } else {
+      link.textContent = `🎲 Board game · Unit ${unit.unit}`;
+    }
   }
+
   const query = new URLSearchParams(location.search);
   const requested = Number(query.get('unit'));
   const index = units.findIndex(unit => unit.unit === requested);

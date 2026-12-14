@@ -679,12 +679,12 @@
       .buddy-footer { display:flex; align-items:center; justify-content:center; gap:12px; min-height:48px; padding:4px 12px; }
       .buddy-footer > img { object-fit:contain; flex-shrink:0; }
       @media(max-width:760px) { .buddy-logo { width:52px; height:52px; } .buddy-footer { gap:6px; font-size:11px; } .buddy-footer > img { width:32px; height:32px; } }
-      .toolbar { grid-template-columns:minmax(175px,1fr) minmax(220px,1.35fr) minmax(180px,.8fr); align-items:end; }
+      .toolbar { grid-template-columns:minmax(200px,1fr) minmax(260px,1.4fr); align-items:end; }
       .game-launch-label { display:block; font-size:13px; font-weight:700; margin-bottom:8px; }
       .game-launch-link { display:flex; align-items:center; justify-content:center; gap:8px; min-height:48px; padding:11px 16px; border-radius:14px; background:#356652; color:white; text-decoration:none; font-weight:800; text-align:center; box-shadow:0 3px 0 #254b3b; }
       .game-launch-link:hover { background:#294f40; }
       .game-launch-link:focus-visible { outline:3px solid #7962aa; outline-offset:4px; }
-      @media(max-width:850px) { .toolbar { grid-template-columns:1fr 1fr; } .game-launch { grid-column:1/-1; } .game-launch-label { display:none; } }
+      @media(max-width:850px) { .toolbar { grid-template-columns:1fr 1fr; } }
       @media(max-width:560px) { .toolbar { grid-template-columns:1fr; } }
       .example-box #listenExampleBtn { margin-top:12px; }
       @media (max-width:760px) {
@@ -722,16 +722,17 @@
           border-radius:12px;
         }
         .wrap .learning-tabs a {
-          flex:1;
+          flex:1 1 auto;
           justify-content:center;
           min-height:34px;
-          padding:6px 10px;
-          font-size:13.5px;
+          padding:6px 8px;
+          font-size:13px;
           border-radius:9px;
+          white-space:nowrap;
         }
         .review-return { padding:8px 10px; margin:0 0 6px; font-size:12.5px; line-height:1.4; }
         .toolbar {
-          grid-template-columns:minmax(0, 1fr) auto;
+          grid-template-columns:minmax(0, 1fr);
           gap:6px;
           margin-bottom:8px;
           align-items:center;
@@ -914,6 +915,8 @@
       @media (max-width:480px) {
         .stat-label { display:none; }
         h1 { font-size:15px; }
+        .wrap .learning-tabs a { font-size:12px; padding:5px 6px; }
+        .wrap .learning-tabs .tab-unit-suffix { display:none; }
       }
     </style>
     <link rel="stylesheet" href="review/nav.css">
@@ -938,7 +941,7 @@
           <div class="pill">🔤 <span class="stat-label">Từ vựng: </span><span id="wordCount">0</span></div>
         </div>
       </header>
-      <nav class="learning-tabs" aria-label="Chọn phần học"><a href="index.html" aria-current="page">Học từ vựng</a><a id="reviewTabLink" href="review/index.html?resume=1">Ôn tập</a></nav>
+      <nav class="learning-tabs" aria-label="Chọn phần học"><a href="index.html" aria-current="page">Học từ vựng</a><a id="reviewTabLink" class="tab-review" href="review/index.html?resume=1">Ôn tập</a><a id="boardGameLink" class="tab-game" href="board-game/index.html?unit=1&word=0">🎲 Board game<span class="tab-unit-suffix"> · Unit 1</span></a></nav>
       <p id="reviewReturn" class="review-return" hidden>Con đang xem lại bài học. <a id="reviewReturnLink" href="review/index.html?resume=1">Tiếp tục bài ôn tập →</a></p>
       <div class="toolbar">
         <div id="unitWrap">
@@ -1044,7 +1047,7 @@
             <div class="transcript" id="transcript" aria-live="polite">
               Điểm phát âm sẽ hiện ở đây.
             </div>
-            <audio id="studentAudio" controls hidden></audio>
+            <audio id="studentAudio" controls playsinline hidden></audio>
             <audio id="vocabAudio" preload="auto" playsinline hidden></audio>
             <details class="record-info"><summary>Thông tin về điểm & micro</summary>            <div class="record-help">
               Điểm là mức độ khớp giữa từ mục tiêu và văn bản nhận diện giọng
@@ -1847,8 +1850,48 @@
       const SpeechRecognitionAPI =
         window.SpeechRecognition || window.webkitSpeechRecognition;
       const recognitionSupported = !!SpeechRecognitionAPI;
+      const isIOS =
+        /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const isAndroid = /Android/i.test(navigator.userAgent);
+      const isMobileDevice = isIOS || isAndroid;
       let audioUrl = null;
       let recordSession = null;
+
+      function pickSupportedAudioMimeType() {
+        if (!window.MediaRecorder || typeof MediaRecorder.isTypeSupported !== "function") {
+          return "";
+        }
+        const candidates = isIOS
+          ? ["audio/mp4;codecs=mp4a.40.2", "audio/mp4", "audio/webm;codecs=opus", "audio/webm"]
+          : ["audio/webm;codecs=opus", "audio/webm", "audio/mp4;codecs=mp4a.40.2", "audio/mp4", "audio/ogg;codecs=opus"];
+        return candidates.find((type) => {
+          try { return MediaRecorder.isTypeSupported(type); }
+          catch { return false; }
+        }) || "";
+      }
+      function detachRecognition(rec) {
+        if (!rec) return;
+        try { rec.onstart = null; } catch {}
+        try { rec.onresult = null; } catch {}
+        try { rec.onerror = null; } catch {}
+        try { rec.onend = null; } catch {}
+        try { rec.abort(); } catch {}
+      }
+      function pickBestHeard(expected, candidates) {
+        const clean = (candidates || []).map((t) => String(t || "").trim()).filter(Boolean);
+        if (!clean.length) return "";
+        let best = clean[0];
+        let bestScore = -1;
+        for (const text of clean) {
+          const score = similarityPercent(expected, text);
+          if (score !== null && score > bestScore) {
+            bestScore = score;
+            best = text;
+          }
+        }
+        return best;
+      }
 
       function setupUnits() {
         $("unitSelect").innerHTML = units
@@ -2187,19 +2230,29 @@
       function finishScoring(session) {
         if (recordSession !== session || session.finished || !session.stopped || !session.recognitionEnded) return;
         session.finished = true;
+        isRecording = false;
         clearTimeout(session.timeout);
         clearTimeout(session.startTimeout);
         clearTimeout(session.listenTimeout);
+        clearInterval(timerId);
+        timerId = null;
+        detachRecognition(session.recognition);
+        if (recognition === session.recognition) recognition = null;
+        $("stopRecordBtn").disabled = true;
+        $("stopRecordBtn").textContent = "⏹ Dừng & chấm điểm";
         const heard = (session.finalText + " " + session.interimText).trim();
         const score = similarityPercent(session.expected, heard);
         $("score").textContent = score === null ? "—%" : score + "%";
         if (score === null) {
-          $("transcript").textContent = recognitionMessage(session.error || "no-speech") + " Bản thu vẫn có thể nghe lại bằng Play My Voice. Chưa có dữ liệu để chấm điểm.";
+          const playbackNote = session.hasAudioRecording
+            ? " Bản thu vẫn có thể nghe lại bằng Play My Voice."
+            : "";
+          $("transcript").textContent = recognitionMessage(session.error || "no-speech") + playbackNote + " Chưa có dữ liệu để chấm điểm.";
         } else {
           const praise = score === 100 ? "Xuất sắc! ⭐" : score >= 75 ? "Rất cố gắng! Hãy thử thêm lần nữa nhé." : "Em nghe mẫu rồi thử lại nhé.";
           $("transcript").textContent = `Từ cần đọc: “${session.expected}” · Máy nhận diện: “${heard}” · ${praise}`;
         }
-        $("status").textContent = score === null ? "Chưa có điểm nhận diện. Em vẫn có thể nghe lại bản thu." : "Đã chấm điểm theo mức độ khớp văn bản nhận diện.";
+        $("status").textContent = score === null ? "Chưa có điểm nhận diện. Em hãy bấm Thu âm để thử lại." : "Đã chấm điểm theo mức độ khớp văn bản nhận diện.";
         recordingControls(false);
       }
       function failRecognition(session, error) {
@@ -2208,37 +2261,173 @@
         session.recognitionEnded = true;
         clearTimeout(session.startTimeout);
         clearTimeout(session.listenTimeout);
+        detachRecognition(session.recognition);
+        if (recognition === session.recognition) recognition = null;
         if (isRecording) stopRecording();
         else finishScoring(session);
-        try { session.recognition?.abort(); } catch (ignored) {}
+      }
+      function attachRecognitionEvents(rec, session) {
+        rec.lang = $("voiceSelect").value;
+        rec.continuous = false;
+        rec.interimResults = true;
+        try { rec.maxAlternatives = 3; } catch {}
+        rec.onstart = () => {
+          if (recordSession !== session || session.stopped || session.finished) return;
+          clearTimeout(session.startTimeout);
+          session.listenTimeout = setTimeout(() => failRecognition(session, "listen-timeout"), 18000);
+          $("transcript").textContent = "🎙️ Sẵn sàng! Đọc từ: " + session.expected;
+        };
+        rec.onresult = e => {
+          if (recordSession !== session || session.finished) return;
+          clearTimeout(session.startTimeout);
+          const finals = [];
+          const interims = [];
+          for (let i = 0; i < e.results.length; i++) {
+            const alts = [];
+            for (let j = 0; j < e.results[i].length; j++) {
+              alts.push(e.results[i][j].transcript);
+            }
+            const picked = pickBestHeard(session.expected, alts);
+            if (e.results[i].isFinal) finals.push(picked);
+            else interims.push(picked);
+          }
+          session.finalText = finals.join(" ").trim();
+          session.interimText = interims.join(" ").trim();
+          const preview = (session.finalText + " " + session.interimText).trim();
+          if (preview) $("transcript").textContent = "Máy nhận diện: “" + preview + "”";
+        };
+        rec.onerror = e => {
+          if (recordSession !== session || session.finished) return;
+          failRecognition(session, e?.error || "start");
+        };
+        rec.onend = () => {
+          if (recordSession !== session || session.finished) return;
+          session.recognitionEnded = true;
+          clearTimeout(session.startTimeout);
+          clearTimeout(session.listenTimeout);
+          if (isRecording) stopRecording();
+          else finishScoring(session);
+        };
+      }
+      function cleanupMediaCapture() {
+        clearInterval(timerId);
+        timerId = null;
+        if (mediaRecorder) {
+          try {
+            mediaRecorder.ondataavailable = null;
+            mediaRecorder.onstop = null;
+            mediaRecorder.onerror = null;
+            if (mediaRecorder.state !== "inactive") mediaRecorder.stop();
+          } catch {}
+          mediaRecorder = null;
+        }
+        if (audioStream) {
+          try { audioStream.getTracks().forEach(track => track.stop()); } catch {}
+          audioStream = null;
+        }
+      }
+      function resetStuckSession() {
+        if (recordSession && !recordSession.finished) {
+          recordSession.finished = true;
+          clearTimeout(recordSession.timeout);
+          clearTimeout(recordSession.startTimeout);
+          clearTimeout(recordSession.listenTimeout);
+          detachRecognition(recordSession.recognition);
+        }
+        detachRecognition(recognition);
+        recognition = null;
+        cleanupMediaCapture();
+        isRecording = false;
+        recordSession = null;
+        $("stopRecordBtn").disabled = true;
+        $("stopRecordBtn").textContent = "⏹ Dừng & chấm điểm";
+        recordingControls(false);
       }
       async function startRecording() {
         if (isRecording || (recordSession && !recordSession.finished)) return;
-        if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+        if (!window.isSecureContext) {
           $("transcript").textContent = "Trình duyệt chưa cho phép thu âm tại trang này. Hãy mở file bằng Chrome/Edge hoặc dùng HTTPS/localhost.";
           return;
         }
-        const session = { expected: currentWord()?.word || "", finalText: "", interimText: "", stopped: false, recognitionEnded: false, finished: false, error: null };
+        stopVocabAudio();
+        detachRecognition(recognition);
+        recognition = null;
+        cleanupMediaCapture();
+
+        const useMobileDirectRecognition = isMobileDevice && SpeechRecognitionAPI;
+        if (!useMobileDirectRecognition && (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder)) {
+          $("transcript").textContent = "Trình duyệt chưa hỗ trợ thu âm tại trang này. Hãy mở trang bằng Safari hoặc Chrome mới nhất.";
+          return;
+        }
+
+        const session = {
+          expected: currentWord()?.word || "",
+          finalText: "",
+          interimText: "",
+          stopped: false,
+          recognitionEnded: false,
+          finished: false,
+          error: null,
+          hasAudioRecording: false,
+          recognition: null
+        };
         recordSession = session;
         recordingControls(true);
         $("score").textContent = "…";
         $("playVoiceBtn").disabled = true;
         $("studentAudio").hidden = true;
+
+        // Mobile iOS/Android: run SpeechRecognition synchronously from click without holding getUserMedia
+        // so the OS audio session does not stall on the 2nd+ recording attempt.
+        if (useMobileDirectRecognition) {
+          $("playVoiceBtn").title = "Chế độ chấm điểm trực tiếp trên điện thoại";
+          $("transcript").textContent = "🎙️ Đang mở nhận diện…";
+          try {
+            const rec = new SpeechRecognitionAPI();
+            recognition = rec;
+            session.recognition = rec;
+            attachRecognitionEvents(rec, session);
+            isRecording = true;
+            recordingStartedAt = Date.now();
+            $("stopRecordBtn").disabled = false;
+            timerId = setInterval(() => {
+              $("stopRecordBtn").textContent = `⏹ Dừng (${Math.floor((Date.now() - recordingStartedAt) / 1000)}s)`;
+            }, 250);
+            session.startTimeout = setTimeout(() => failRecognition(session, "start-timeout"), 8000);
+            rec.start();
+          } catch (error) {
+            isRecording = false;
+            session.stopped = true;
+            session.error = "start";
+            session.recognitionEnded = true;
+            finishScoring(session);
+          }
+          return;
+        }
+
+        $("playVoiceBtn").title = "";
         $("transcript").textContent = "Đang mở microphone…";
-        stopVocabAudio();
         try {
           const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
           audioStream = stream;
           const chunks = [];
-          const recorder = new MediaRecorder(stream);
+          const mimeType = pickSupportedAudioMimeType();
+          const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
           mediaRecorder = recorder;
           recorder.ondataavailable = e => { if (e.data?.size) chunks.push(e.data); };
+          recorder.onerror = () => {
+            stream.getTracks().forEach(track => track.stop());
+            if (audioStream === stream) audioStream = null;
+          };
           recorder.onstop = () => {
-            if (audioUrl) URL.revokeObjectURL(audioUrl);
-            audioUrl = URL.createObjectURL(new Blob(chunks, { type: recorder.mimeType || "audio/webm" }));
-            $("studentAudio").src = audioUrl;
-            $("studentAudio").hidden = false;
-            $("playVoiceBtn").disabled = false;
+            if (chunks.length) {
+              if (audioUrl) URL.revokeObjectURL(audioUrl);
+              audioUrl = URL.createObjectURL(new Blob(chunks, { type: recorder.mimeType || mimeType || "audio/webm" }));
+              $("studentAudio").src = audioUrl;
+              $("studentAudio").hidden = false;
+              $("playVoiceBtn").disabled = false;
+              session.hasAudioRecording = true;
+            }
             stream.getTracks().forEach(track => track.stop());
             if (audioStream === stream) audioStream = null;
           };
@@ -2255,36 +2444,7 @@
               const rec = new SpeechRecognitionAPI();
               recognition = rec;
               session.recognition = rec;
-              rec.lang = $("voiceSelect").value;
-              rec.continuous = false;
-              rec.interimResults = true;
-              rec.onstart = () => {
-                if (recordSession !== session || session.stopped || session.finished) return;
-                clearTimeout(session.startTimeout);
-                session.listenTimeout = setTimeout(() => failRecognition(session, "listen-timeout"), 20000);
-                $("transcript").textContent = "🎙️ Sẵn sàng! Đọc từ: " + session.expected;
-              };
-              rec.onresult = e => {
-                if (recordSession !== session || session.finished) return;
-                clearTimeout(session.startTimeout);
-                session.finalText = "";
-                session.interimText = "";
-                for (let i = 0; i < e.results.length; i++) {
-                  if (e.results[i].isFinal) session.finalText += " " + e.results[i][0].transcript;
-                  else session.interimText += " " + e.results[i][0].transcript;
-                }
-                $("transcript").textContent = "Máy nhận diện: “" + (session.finalText + " " + session.interimText).trim() + "”";
-              };
-              rec.onerror = e => {
-                if (recordSession !== session || session.finished) return;
-                failRecognition(session, e.error);
-              };
-              rec.onend = () => {
-                if (recordSession !== session || session.finished) return;
-                session.recognitionEnded = true;
-                if (isRecording) stopRecording();
-                else finishScoring(session);
-              };
+              attachRecognitionEvents(rec, session);
               session.startTimeout = setTimeout(() => failRecognition(session, "start-timeout"), 8000);
               rec.start();
             } catch (error) {
@@ -2322,13 +2482,13 @@
         if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
         if (!session.recognitionEnded) {
           $("transcript").textContent = "Đang chờ kết quả nhận diện để chấm điểm…";
+          const waitMs = (session.finalText || session.interimText) ? 1200 : (isMobileDevice ? 2500 : 6000);
           session.timeout = setTimeout(() => {
             if (session.finished || recordSession !== session) return;
-            session.error ||= "timeout";
+            if (!session.finalText && !session.interimText) session.error ||= "timeout";
             session.recognitionEnded = true;
             finishScoring(session);
-            try { session.recognition?.abort(); } catch (error) {}
-          }, 6000);
+          }, waitMs);
           try { session.recognition.stop(); } catch (error) {
             session.error ||= "start";
             session.recognitionEnded = true;
@@ -2348,8 +2508,10 @@
             });
       });
       $("retryBtn").addEventListener("click", () => {
-        if (isRecording) stopRecording();
+        resetStuckSession();
         $("score").textContent = "—%";
+        $("playVoiceBtn").disabled = true;
+        $("studentAudio").hidden = true;
         $("transcript").textContent =
           "Sẵn sàng thu âm lại. Hãy nghe mẫu trước nhé.";
       });
